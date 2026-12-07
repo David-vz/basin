@@ -10,7 +10,7 @@
    (index.mus_*.ogg, 38 MB in all) are not fetched ahead either: each is kept once it has
    been played, so what was heard is there offline. */
 'use strict';
-const BUILD = '6b119bf21ac9';
+const BUILD = '6b170b223151';
 const FILES = {
 	"index.apple-touch-icon.png": [
 		"a187d78ec1f1791b246a3af6ecb6e5d46c6606d3b4e42382c95c566cffc963a6",
@@ -32,9 +32,13 @@ const FILES = {
 		"03015b184cf067552268602ec12d22940cdb91d99c8252cecd605342290d5886",
 		1029544
 	],
+	"index.folk.pck": [
+		"21e75aa2bec84e0d9df1978e282a741bc1681e6e702663691cb61e054f37071b",
+		114948
+	],
 	"index.html": [
-		"955deda53e96a8a0fa3e6735a935ee8492d1202e13079692e52213d5489b5c60",
-		74287
+		"2be569dee2452fa2d62d8cf907913a0cbe8defc07e4b06050d306ffceefcc7c0",
+		80492
 	],
 	"index.icon.png": [
 		"4e41f4ed0c43431b419978274885448dba882cbd2b9ed0a0dcaa2648200d4f2d",
@@ -53,28 +57,28 @@ const FILES = {
 		244672
 	],
 	"index.links_high_blob.json": [
-		"de95fb15beb2ad248cc1ef068bf28f95a4d0316009f8a1248732b0fb6070899c",
-		389432
+		"dd5fcad65cc35b388c54103fd52cfc22c8cb82c8eb74fbe224c943a7596d066f",
+		411456
 	],
 	"index.links_high_goo.json": [
-		"099b0f4fff806f40558a46ce43bb0f7597817946c95f20520914874eed5aa85c",
-		404471
+		"3d15edac634a59c4218775d096826b441ce416fd07041bb6afbcd7b39cb1266c",
+		427508
 	],
 	"index.links_high_off.json": [
-		"bd8093e63acf370638aea7f255641438138db2e2fbf5e070db14ea0eb0542ddf",
-		367669
+		"c3889327a0ffde82e0c5667a04e05ef2fa028a6aa55d7d03c87dd9736203e1a5",
+		389684
 	],
 	"index.links_low_blob.json": [
-		"0487562b169df3280d0976d7eb9e58e685b7fe52740d0e64517458ca7bc22a1b",
-		386363
+		"ba3ec801599df27194b0c76e2228f77065bf81d069560c9376634eeeae3aa3b4",
+		408162
 	],
 	"index.links_low_goo.json": [
-		"eec5d6cf3e3def33fc7125e39ebb0ea446982827019f2d6e437f1f303b3d1ddb",
-		401503
+		"43f63f7d1712d610a58423c057d7856ad3164f56e9f9c57aa7d68013c87eee1c",
+		424318
 	],
 	"index.links_low_off.json": [
-		"9739faed3b9a14735d504fe6e4855874f5fcffd9fd9321fb8d7392c0a0aa92fd",
-		364565
+		"3a1c2457c30945047fd546ec2d109117b57f53f7abad5542b13c9dd76687ed94",
+		386351
 	],
 	"index.maskable512.png": [
 		"ea0c00e54a683bae9a234f79b11c62b88f5a55f581c65e587ce71f5caec8793e",
@@ -549,8 +553,8 @@ const FILES = {
 		54147
 	],
 	"index.pck": [
-		"ef6fad79934f4427821b4f620f5567e3664bed6adb49fea02d50fdb5deb09c4e",
-		3567040
+		"96e8fa45295a86255037edeabc9da497e6c76fe489795b9e064489e43113c364",
+		3911608
 	],
 	"index.png": [
 		"5547f5179fe5817e7f1235cf62d53658b7f0855bb75ac65df6399fb9c28117c8",
@@ -588,6 +592,8 @@ const MUSIC = /\.mus_[\w]+\.ogg$/;
 
 function wanted(name) {
 	if (MUSIC.test(name)) { return false; }
+	/* (round 34) The villagers' pack: only for a page that asks for them (?villagers=1). */
+	if (/\.folk\.pck$/.test(name)) { return false; }
 	const fam = /\.(?:tex|clim)_(\w+)\.pck$/.exec(name), link = /\.links_([a-z]+)_/.exec(name);
 	return (!fam || fam[1] === FAMILY) && (!link || link[1] === TIER);
 }
