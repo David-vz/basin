@@ -10,7 +10,7 @@
    (index.mus_*.ogg, 38 MB in all) are not fetched ahead either: each is kept once it has
    been played, so what was heard is there offline. */
 'use strict';
-const BUILD = '6b126136d669';
+const BUILD = '6b17fe270da4';
 const FILES = {
 	"index.apple-touch-icon.png": [
 		"a187d78ec1f1791b246a3af6ecb6e5d46c6606d3b4e42382c95c566cffc963a6",
@@ -33,8 +33,8 @@ const FILES = {
 		1029544
 	],
 	"index.html": [
-		"aeb9253e7a28f7f7f3eac03656684b76367b012b62515cecb717b268e1b283eb",
-		74287
+		"a7810fd59af4a5d63a2f2e9fa208fecce0380b06e04ee55790ea9867cb1de547",
+		80443
 	],
 	"index.icon.png": [
 		"4e41f4ed0c43431b419978274885448dba882cbd2b9ed0a0dcaa2648200d4f2d",
@@ -549,8 +549,8 @@ const FILES = {
 		54147
 	],
 	"index.pck": [
-		"1f83be70dc7bfefe9188837489343ee74a963a9600a40e2d0137594ad5ce9391",
-		3748208
+		"b8c04bab6c9acf6d87eb4cecf8ca06a3e331041042d43008049e357567eed5f7",
+		3787548
 	],
 	"index.png": [
 		"5547f5179fe5817e7f1235cf62d53658b7f0855bb75ac65df6399fb9c28117c8",
