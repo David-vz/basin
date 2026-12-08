@@ -32,16 +32,19 @@ html, body, #canvas {
 	border: 0;
 }
 
+/* (round 36, ST-02) The page may be zoomed: only the game's canvas keeps every touch to itself
+   (it pinches and twists the island there). */
 body {
 	color: white;
 	background-color: #1f2847;
 	overflow: hidden;
-	touch-action: none;
+	touch-action: manipulation;
 	overscroll-behavior: none;
 }
 
 #canvas {
 	display: block;
+	touch-action: none;
 }
 
 #canvas:focus {
@@ -182,6 +185,20 @@ body {
 	color: #43260c;
 }
 
+/* (round 36, ST-01) The screen in words, for screen readers only: out of sight, out of the Tab
+   order (the game's own keys walk the game), still read and pressed by a screen reader. */
+.basin-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .basin-over button:focus, .basin-over textarea:focus {
 	outline: 3px solid #155672;
 	outline-offset: 2px;
@@ -191,7 +208,7 @@ body {
 /* The page's part of the game: which build this is, what it keeps, how it starts again.
    The game talks to it through scripts/web/page.gd. Nothing here may throw. */
 (function () {
-	var BUILD = '6b12e45d93ee', SRI = {"index.clim_etc2.pck":"sha256-anSfKDTrTXU3F9I6zXRYsERrHknbOWShWg16ARtu8GQ=","index.clim_s3tc.pck":"sha256-AwFbGEzwZ1UiaGAuwS0ilAzbkdmcglLOzWBTQikNWIY=","index.links_high_blob.json":"sha256-3pX7Fb6yrSSMwe8Gi/KPlaTQMWAJ+KEkhzKw+2BwiZw=","index.links_high_goo.json":"sha256-CZsPT/+Ab0BVikbOQ7sPdZeBeUbJXyBSCRSHTu1aqFw=","index.links_high_off.json":"sha256-vYCT5jrPNwY4rqfyVWQUOBONsuL79eBw2xTqDrBULd8=","index.links_low_blob.json":"sha256-BIdWKxad8ygNCXbX655Y5oW3/lJ0DQ5kUXRYynvCKhs=","index.links_low_goo.json":"sha256-7sXWzz497zP8cSXjnrsOpEaYKCcBny1uQ38fMDs9Hds=","index.links_low_off.json":"sha256-lzn67TuaFHNdUE/m5IVYdPX8/9n9kyH7jXOSwKCqkv0=","index.mus_autumn_01.ogg":"sha256-Fdsn4ItLBRYhPjujbFl+rzTsjk6qaSOtrLIb7nC/pn8=","index.mus_autumn_02.ogg":"sha256-7/q+4oAIEh+fkJwcRvQJjZIpiGX7EJex/Br7o/+mwwE=","index.mus_autumn_03.ogg":"sha256-G9bt8j6C8FpXGd/g7HfrYaJazg/KI/J/nXBNSydjQOs=","index.mus_autumn_04.ogg":"sha256-l3fqCcfzgXM5MI0IXHRJUhliAk0IUgcq+Mu/l8EKC2I=","index.mus_autumn_05.ogg":"sha256-1PzZDtPOta5r+v9xTYpUd3rZVUf1ANvp/HcPhWnEbZI=","index.mus_autumn_06.ogg":"sha256-iBl3PRc4wDN9IhEIh42dhmTP6jhoTfHVDqrE6PG3f4k=","index.mus_autumn_07.ogg":"sha256-Yy3aBnS957ejiqtAzCTpv6v1xJYxVaeAKnmKF+C6h80=","index.mus_autumn_08.ogg":"sha256-dNd/lVlZXKm/g8rWbfzD1nZ9J0TKJtsS2e9FNITdsJk=","index.mus_autumn_09.ogg":"sha256-bah4ueNLgmTUCNgVhfn28oPU+4717YBd09FH1EFwg6c=","index.mus_autumn_10.ogg":"sha256-3Zf2L/JajbM6JL4BJDKu/joA5qb0pAnsAyuB+lHiTcQ=","index.mus_autumn_11.ogg":"sha256-PMtw07xCJbIpFGqoqghehg+pwVLMBhq3rkqE4pCv7g4=","index.mus_autumn_12.ogg":"sha256-M/8PFHsVpeYC1Bj2zwoKCoU2nGpu/dsK2DqWGPKUSP0=","index.mus_autumn_13.ogg":"sha256-aNz8Fhgy+Nd7UHe4Ma/1HyrQRgB++xsvm/5QbqbV96E=","index.mus_autumn_14.ogg":"sha256-nEs6EV2AL92C4VvN//+kJFl8XIxJr9hR/r8HWdmBrOQ=","index.mus_dusk_01.ogg":"sha256-I+xi3bJNHlZaxkjHiXDkQCaL49cwlMv/kr6BIWNbC/o=","index.mus_dusk_02.ogg":"sha256-0QAO6dXYvpXEau7jWMtNstRHEypC+/brwnv3YYCpiGo=","index.mus_dusk_03.ogg":"sha256-fIBxsaxRQ7ZUTiWukTYqa/HQv82dj9kBJf/sBQE8AsI=","index.mus_dusk_04.ogg":"sha256-t9uDHmnvBGhHxgTqEAm9nZD2nkuSUuXzuOTrTAkfvlY=","index.mus_dusk_05.ogg":"sha256-LsshrMMvwma1vV5XJwpMwhm6PbGM0aQwexIPk837lPk=","index.mus_dusk_06.ogg":"sha256-1dALiT5HuY4iFAKstJiV+J2iGRVsiTLh66srlzh2RSY=","index.mus_dusk_07.ogg":"sha256-lH6V9rezDZF6APKqSwyQdgc+1e6sFMCzdk4hJLnGb2Y=","index.mus_dusk_08.ogg":"sha256-DoThNS/3m+lgva4D1pwNSAsw+Ls0fbBdzgvNYHc0ykc=","index.mus_dusk_09.ogg":"sha256-O44KkWKLsUdoGEicYOoLi6h5MHqQ8UHSabv8kt93cqQ=","index.mus_dusk_10.ogg":"sha256-UcojrtDV9rzXa8qeb4kzaXToTerIZxl44znxiWQK1ic=","index.mus_dusk_11.ogg":"sha256-J1RtyOUIZLaO9y1O761O/GNCVb/WakPH7c0CJhZKMBQ=","index.mus_dusk_12.ogg":"sha256-qZ1kx3jyW8A2oEMOAHzlI740rnD3EJW+bT442QiCPBY=","index.mus_frost_01.ogg":"sha256-ILwSN2WsC6egNAkc8mtdzzcADO9b9niZVQiuvPYqOI8=","index.mus_frost_02.ogg":"sha256-q7B8dT0jCX6xwSWVt85Nc/gadDy+s5q1pjp2JW8kT5c=","index.mus_frost_03.ogg":"sha256-5Gtp3UCXJLUKaPOVgD16p1zQVh1m0rl7Lvt48IclJE8=","index.mus_frost_04.ogg":"sha256-PU+On1jQGXainIGdDEALlWFP9JZd7A/v6ZdrtowJNHg=","index.mus_frost_05.ogg":"sha256-Kcv8+zrE0JvPqUUlBR2y1scjXt3WfItDZAlI+Ez4+ws=","index.mus_frost_06.ogg":"sha256-2mvrtvBhlV06rt0j539vc1TGCYJpuOaZowaCFJnyjxc=","index.mus_frost_07.ogg":"sha256-oqHHqSFK+wNPzf6BBt/MSGubFZcZAowZZZrX9QJMMUI=","index.mus_frost_08.ogg":"sha256-GFqg6Rz/oKkJVJihbGgZ+G9QXA02g+lBGUuRQ6zI2hY=","index.mus_frost_09.ogg":"sha256-n8MNtR9EIPgpirRRLtK2k6d7kkkgKmfZz5tqu4bfjQg=","index.mus_frost_10.ogg":"sha256-wmvNVlfDKqGYr4q6hWZK+F5fj1lTa4MQhGb5zJZtYKs=","index.mus_frost_11.ogg":"sha256-5Yw3exC1KtYMlGbZ/y7/t44cEPCzYpCngM/L19LY6DA=","index.mus_frost_12.ogg":"sha256-tYhHHquoM3/LBmhmmCRDauz/Q23vwgb8YF+y0u/mHhQ=","index.mus_frost_13.ogg":"sha256-TiIayjFm2nH0lirwbRfJDIGiavYobdo0rrAYZksa0UY=","index.mus_golden_01.ogg":"sha256-4J7r+Re5jUMx9pIuQcIX/FWKETxdB4gQ+CmN2Yzeb2Q=","index.mus_golden_02.ogg":"sha256-fnOUvnG2bikq1n9DUNMitbrk4akiAh1eoLeV2S/hDdg=","index.mus_golden_03.ogg":"sha256-5G4HFQ+8P52V9WaQeLhK+tSheahNcz07CdYGra37Z1o=","index.mus_golden_04.ogg":"sha256-B/3moJo+tFvvEWEEdNhUrDCnCb8ePK7uu/0aCgb0JSg=","index.mus_golden_05.ogg":"sha256-Wk5eiuBmrWSoQmGclWSaM/hyVg4/x7U3Dk2uJbLUzXQ=","index.mus_golden_06.ogg":"sha256-kuXT7xUauZOtHy8T7BHPqak3bRp1UD/OyeRvU1xul1s=","index.mus_golden_07.ogg":"sha256-LVBs6z2HE4La0UtHwY2tOxw+BLDz2FU0U16h99tigM8=","index.mus_golden_08.ogg":"sha256-puZ+NHCQA51Cg11FvtTNhLy0c05FNYUDopaGj9h/q7c=","index.mus_golden_09.ogg":"sha256-Zm2hfPqZ88nYgO+yyScujAK5VMuf/VXcdNzuoq9hGOQ=","index.mus_golden_10.ogg":"sha256-UEEyUOBRrJKHfGpKBCMPEVus+aWLBdTaTrSyB8DKu/c=","index.mus_golden_11.ogg":"sha256-i/Si2mh9xF5cuIrJo262T1JUAkh6HY0bd/cXqsp/vKo=","index.mus_golden_12.ogg":"sha256-PKWWL8EmzZUq0idpurTFKrRt0QDrjfHr9V6CGCGUTto=","index.mus_golden_13.ogg":"sha256-/vSl+ej2XluuFFuvHHFiO5lqvXDl166FJsEy32uxaF4=","index.mus_golden_14.ogg":"sha256-FcuX3wpdR7jVilbs5T10BGWCWKcxnJXH/iMQ9wrA2y8=","index.mus_golden_15.ogg":"sha256-grwPapo3TTC4ELIpJbpdAgm/PwpndJwtV6noT6EB6gU=","index.mus_golden_16.ogg":"sha256-TCLxehDpumxjZIXsSD8ox+lvcNl/Vg3mZ3pXlhOH+kQ=","index.mus_meadow_01.ogg":"sha256-OwcBwJsfjhlQkUbJH10xtsiXAw8i+U6Uhx5MeORphfY=","index.mus_meadow_02.ogg":"sha256-Br3y53F+kCl/hxBc0e925MPOA2a3dRWLVrCvSbVWd/U=","index.mus_meadow_03.ogg":"sha256-5EXhXVXqgmGstVOFQf9Lb21I8gtn93fc6Olge4rd47E=","index.mus_meadow_04.ogg":"sha256-JrCof3zimLygmWdpGHu0ZML+b2qHcP3bhjnFynedxEA=","index.mus_meadow_05.ogg":"sha256-wtu1TVFC9qb5DiQ9DW6vDJe2e3UuD9JX+h9Qa7nqE5k=","index.mus_meadow_06.ogg":"sha256-sRumS5RGffslEHpmTo7fjt31SmkHY6uog0hvrGxW4PE=","index.mus_meadow_07.ogg":"sha256-QVs71bcFl5E2obutHqDXiDfwwfdwCofjerOrbU4pFjg=","index.mus_meadow_08.ogg":"sha256-06f4l97+ojXX7Exy4H9bRmqwm9yBSJmpa/F3sgcmHoc=","index.mus_meadow_09.ogg":"sha256-yYda1ri5rkOoXE1BvpthRAhJ7i1uMAWMuUQuXMY+DEM=","index.mus_meadow_10.ogg":"sha256-FAg6kXHEtj97UjmoFP/H30qE14iXo1QYmDMItfAZSOg=","index.mus_meadow_11.ogg":"sha256-xJdfYMlR4F0aHqsOXSgI/eCDveoL+9EMrHgOw0T+ePI=","index.mus_meadow_12.ogg":"sha256-LCvi/gvsKsoLss6ud8kitE50uRMX2h/hsBiyKOzovug=","index.mus_meadow_13.ogg":"sha256-lkdYnFSMRb8Mt9jp8G6/EvenMvqLWTs1bPPLEHq4kq4=","index.mus_meadow_14.ogg":"sha256-aHzJ2mOYqTDiWs2brFj0HChw6cQOd08ppBC+ci3ru4s=","index.mus_meadow_15.ogg":"sha256-jStEPdWr6Rs9n3d+w/5i3y39266XPc/fkMnWNE9yADo=","index.mus_meadow_16.ogg":"sha256-hRCtoGNuj9tlCaN8TDXiJn8BoNIXwHgJeniCuwDQnKk=","index.mus_meadow_17.ogg":"sha256-OHvcRlnYdip/jeOhQmPuaQynA7KBR+w4sLtb41rX+YA=","index.mus_meadow_18.ogg":"sha256-pZTudo7bKM7N3Y4HCsXaUPt/e8MLVMfArUyux8NvMVw=","index.mus_meadow_19.ogg":"sha256-2l+zOowK3/3kMoRLmDY/XTSHZabyhhqIZ2iwUarq+IU=","index.mus_oasis_01.ogg":"sha256-yUczDoGWN2d9m8IDE4RdFAjvP5Vq7B1MAJjk/hH1eYM=","index.mus_oasis_02.ogg":"sha256-NcT2AjcqrKzU10zK0O6MGV1/0v2MCvWN0uo2Cfn3GP4=","index.mus_oasis_03.ogg":"sha256-p4eTQTYsPoab/z2JMmNwOByN1ApVA2XnDxCY9PJM/8k=","index.mus_oasis_04.ogg":"sha256-0YSf10yg5nxj+EpQX1Ta6N9jAY5x/80H5/BKfSfupkI=","index.mus_oasis_05.ogg":"sha256-Y3zPjTMoKsoi04Y4Y0lV1vIvDYN8PgP5pa36TiIDtGw=","index.mus_oasis_06.ogg":"sha256-WlW7h5vE++NPOl6saNQt5mMDWzGaADdybs+pkrTiuN8=","index.mus_oasis_07.ogg":"sha256-qnv+bk6aLoIV2w9cUYECLd6fJOQTkAq8EJwF4oOBaK8=","index.mus_oasis_08.ogg":"sha256-D71wYCwSrjpPjudwvHMKZ3G5Xct1flmhzXlpcwFbXQA=","index.mus_oasis_09.ogg":"sha256-/Uq8q0771fVbBLCZx8disD1QWbYqZD2V5Nq2otWWKFU=","index.mus_oasis_10.ogg":"sha256-WCvciKxliX575QVUAIrHy2LnUGXbrWiYBoKnrcopa0c=","index.mus_oasis_11.ogg":"sha256-FG1xUqem39Ou60P/kjmcudgGvoXueJ1q5wQy5LzMWBc=","index.mus_oasis_12.ogg":"sha256-hDr7k6UmWpbwzG4SGTr8Haz1srBcvyiC5vmbCvDSxKU=","index.mus_results_01.ogg":"sha256-JoYU1NxsXyqMTnqF56pCwtaNHgqvP+uzqeQsT7UFjhg=","index.mus_results_02.ogg":"sha256-bH4PKH7VBwfikAS/hkjXrdUKInTqihnsf6YrC1K87Fk=","index.mus_results_03.ogg":"sha256-8kZIyhbtvyLNkQlRADWDjDXXYwEbtfsrgEqd2LA27V8=","index.mus_results_04.ogg":"sha256-llnsufkIAjf40FWrAPSg45OoZ7ZMBfKgaKBQ5Eft8PQ=","index.mus_results_05.ogg":"sha256-YnWdEwhrrBAc7BCHWsL2XButWAPxfVPkgxH2GL2Ln54=","index.mus_results_06.ogg":"sha256-Y313VR3ES297zdHCY0yVE5dpOmsRnR3xuBLmmg987aM=","index.mus_results_07.ogg":"sha256-SOXYI1Efcwrk6Zwu7xOkMR/Xh2CLcCVL0jG4Gj4DavU=","index.mus_results_08.ogg":"sha256-qYW1HJN/x57KI0CIKjii27BKkYzT6Ntf4XBjpm51J44=","index.mus_title_01.ogg":"sha256-aBVQFsQjoRP4Tz85V4Rkdt119HoImT8yeoYFvvNqKWU=","index.mus_title_02.ogg":"sha256-buvFyzD2JqQeKXA/yLoBI4le+nEH7iykhazSamWphYg=","index.mus_title_03.ogg":"sha256-QA+ALZcd4OfKeRyekNGpjRkeyAOasDibtsMV5Iqhjl0=","index.mus_title_04.ogg":"sha256-SzcPzUQlmOWIRu64TpnFeqF2BGdvMc+We8RUk7kb6gg=","index.mus_title_05.ogg":"sha256-rOCaIuripWNyK6ZfTzLiUsdoaBbbLKzgBarxPnkioOA=","index.mus_title_06.ogg":"sha256-h+6mGjGYFm4ig9BPfBP6UvTmuwEy04GUrSd7jJdXrV4=","index.mus_title_07.ogg":"sha256-OffNjsVK/o4xJtOP44YHjktM3g3RoWouwgK7PMy34oA=","index.mus_title_08.ogg":"sha256-/e2J8RvxmoGGW4O2XnrMVY/g65ONlWTTUArBXbBU1uQ=","index.mus_title_09.ogg":"sha256-2cdBZMGAeirZWNbMYxvW/0bc683m6fYZMcj2B9W+faQ=","index.mus_title_10.ogg":"sha256-x5oUi+rwrz0WTzcuhAaIKDBlhP+49OuxLLlMudZDrGc=","index.mus_title_11.ogg":"sha256-XXaNJSTNUwZMrvitvhMs93YwKXp2By7QetmUFmYzAVc=","index.mus_title_12.ogg":"sha256-q0WGHNaxwlQqieYnIkQVYysn+xFteKdapSBTs91Pvtc=","index.mus_zen_01.ogg":"sha256-s9uBzV5vTqyWzMSpxwTifORzkuVwaiwfmyNnHu3vwms=","index.mus_zen_02.ogg":"sha256-AVcaJA/qmd4p0QbpIRcz4fycFsf4ZgJlF0xWsNNjA/I=","index.mus_zen_03.ogg":"sha256-IKpxE6hxyHpxvkxLtFvx5Qessnts8wZDg/AwaNHFvPg=","index.mus_zen_04.ogg":"sha256-IUINTbrcHnJRu/zn9zNdx8tyZAp3yi0AIjFOBuIXiJE=","index.mus_zen_05.ogg":"sha256-yv788ZPV+iO+hNaJcyyya/zF4xTud0DJXQDO3Fo0Wm8=","index.mus_zen_06.ogg":"sha256-eYzzaRV/kSozeD+C5q7BeNv+vHgmxnuHlSjY9sxq538=","index.mus_zen_07.ogg":"sha256-zthZy3z9vv/nNLNomcFFnhxR+YhmbEQz1SiuU7Ckmug=","index.mus_zen_08.ogg":"sha256-6FjRJwL56qa1VIKcPLWVw+GAY+6ZDweylZWUETBp9RE=","index.mus_zen_09.ogg":"sha256-J9yQQfujnN7nnOnyJG/tE8WUVAQcz2rnOaOsYMBYhWw=","index.mus_zen_10.ogg":"sha256-JGySP4noLXFcPFncGPYBKu5bNZEaBtNMKziJUNmrfpo=","index.snd.pck":"sha256-cDV66I5pb+gK/bmZahPRKI3WKOFnDXCVqfq0jqy0AOY=","index.tex_etc2.pck":"sha256-Sl3/ANNbBajr0NtXn54YpKzt9awu4dVW38YlK96kC0c=","index.tex_s3tc.pck":"sha256-YbE7mTZy/zhoR70k65qNjveYWCeivSVBD4kI0cj9XiM="}, dev = BUILD.indexOf('__') === 0;
+	var BUILD = '6b186c032c97', SRI = {"index.clim_etc2.pck":"sha256-anSfKDTrTXU3F9I6zXRYsERrHknbOWShWg16ARtu8GQ=","index.clim_s3tc.pck":"sha256-AwFbGEzwZ1UiaGAuwS0ilAzbkdmcglLOzWBTQikNWIY=","index.folk.pck":"sha256-5ZQ8yfRMv99453/lHcmwlYoxIjn4P727RbH9QZKUa0I=","index.links_high_blob.json":"sha256-3V/K1lzDWziMVBA/1Sz8IsjLgsjrdPviJMlDp1ltBm8=","index.links_high_goo.json":"sha256-PRXtrGNKWcQhh3XQloJrRBzkFv0HBBu2r7zXs5yxJmw=","index.links_high_off.json":"sha256-w4iTJ6D/3oLgxWZ6BOBe8voCimqlXX0DyH3Zc2ID4aU=","index.links_low_blob.json":"sha256-uj7IAVmd8nGUsMduIij3cGW/gdBpVgyTdmNO7q46o7Q=","index.links_low_goo.json":"sha256-Q/Y/fRcS1hClhCPAV9eFatMWT1bp+cV6p9aAE8h+7hw=","index.links_low_off.json":"sha256-OhwkV8MJRQR/1UbsLRCRF7V/U/errVVCsTyd12aH7ZQ=","index.mus_autumn_01.ogg":"sha256-Fdsn4ItLBRYhPjujbFl+rzTsjk6qaSOtrLIb7nC/pn8=","index.mus_autumn_02.ogg":"sha256-7/q+4oAIEh+fkJwcRvQJjZIpiGX7EJex/Br7o/+mwwE=","index.mus_autumn_03.ogg":"sha256-G9bt8j6C8FpXGd/g7HfrYaJazg/KI/J/nXBNSydjQOs=","index.mus_autumn_04.ogg":"sha256-l3fqCcfzgXM5MI0IXHRJUhliAk0IUgcq+Mu/l8EKC2I=","index.mus_autumn_05.ogg":"sha256-1PzZDtPOta5r+v9xTYpUd3rZVUf1ANvp/HcPhWnEbZI=","index.mus_autumn_06.ogg":"sha256-iBl3PRc4wDN9IhEIh42dhmTP6jhoTfHVDqrE6PG3f4k=","index.mus_autumn_07.ogg":"sha256-Yy3aBnS957ejiqtAzCTpv6v1xJYxVaeAKnmKF+C6h80=","index.mus_autumn_08.ogg":"sha256-dNd/lVlZXKm/g8rWbfzD1nZ9J0TKJtsS2e9FNITdsJk=","index.mus_autumn_09.ogg":"sha256-bah4ueNLgmTUCNgVhfn28oPU+4717YBd09FH1EFwg6c=","index.mus_autumn_10.ogg":"sha256-3Zf2L/JajbM6JL4BJDKu/joA5qb0pAnsAyuB+lHiTcQ=","index.mus_autumn_11.ogg":"sha256-PMtw07xCJbIpFGqoqghehg+pwVLMBhq3rkqE4pCv7g4=","index.mus_autumn_12.ogg":"sha256-M/8PFHsVpeYC1Bj2zwoKCoU2nGpu/dsK2DqWGPKUSP0=","index.mus_autumn_13.ogg":"sha256-aNz8Fhgy+Nd7UHe4Ma/1HyrQRgB++xsvm/5QbqbV96E=","index.mus_autumn_14.ogg":"sha256-nEs6EV2AL92C4VvN//+kJFl8XIxJr9hR/r8HWdmBrOQ=","index.mus_dusk_01.ogg":"sha256-I+xi3bJNHlZaxkjHiXDkQCaL49cwlMv/kr6BIWNbC/o=","index.mus_dusk_02.ogg":"sha256-0QAO6dXYvpXEau7jWMtNstRHEypC+/brwnv3YYCpiGo=","index.mus_dusk_03.ogg":"sha256-fIBxsaxRQ7ZUTiWukTYqa/HQv82dj9kBJf/sBQE8AsI=","index.mus_dusk_04.ogg":"sha256-t9uDHmnvBGhHxgTqEAm9nZD2nkuSUuXzuOTrTAkfvlY=","index.mus_dusk_05.ogg":"sha256-LsshrMMvwma1vV5XJwpMwhm6PbGM0aQwexIPk837lPk=","index.mus_dusk_06.ogg":"sha256-1dALiT5HuY4iFAKstJiV+J2iGRVsiTLh66srlzh2RSY=","index.mus_dusk_07.ogg":"sha256-lH6V9rezDZF6APKqSwyQdgc+1e6sFMCzdk4hJLnGb2Y=","index.mus_dusk_08.ogg":"sha256-DoThNS/3m+lgva4D1pwNSAsw+Ls0fbBdzgvNYHc0ykc=","index.mus_dusk_09.ogg":"sha256-O44KkWKLsUdoGEicYOoLi6h5MHqQ8UHSabv8kt93cqQ=","index.mus_dusk_10.ogg":"sha256-UcojrtDV9rzXa8qeb4kzaXToTerIZxl44znxiWQK1ic=","index.mus_dusk_11.ogg":"sha256-J1RtyOUIZLaO9y1O761O/GNCVb/WakPH7c0CJhZKMBQ=","index.mus_dusk_12.ogg":"sha256-qZ1kx3jyW8A2oEMOAHzlI740rnD3EJW+bT442QiCPBY=","index.mus_frost_01.ogg":"sha256-ILwSN2WsC6egNAkc8mtdzzcADO9b9niZVQiuvPYqOI8=","index.mus_frost_02.ogg":"sha256-q7B8dT0jCX6xwSWVt85Nc/gadDy+s5q1pjp2JW8kT5c=","index.mus_frost_03.ogg":"sha256-5Gtp3UCXJLUKaPOVgD16p1zQVh1m0rl7Lvt48IclJE8=","index.mus_frost_04.ogg":"sha256-PU+On1jQGXainIGdDEALlWFP9JZd7A/v6ZdrtowJNHg=","index.mus_frost_05.ogg":"sha256-Kcv8+zrE0JvPqUUlBR2y1scjXt3WfItDZAlI+Ez4+ws=","index.mus_frost_06.ogg":"sha256-2mvrtvBhlV06rt0j539vc1TGCYJpuOaZowaCFJnyjxc=","index.mus_frost_07.ogg":"sha256-oqHHqSFK+wNPzf6BBt/MSGubFZcZAowZZZrX9QJMMUI=","index.mus_frost_08.ogg":"sha256-GFqg6Rz/oKkJVJihbGgZ+G9QXA02g+lBGUuRQ6zI2hY=","index.mus_frost_09.ogg":"sha256-n8MNtR9EIPgpirRRLtK2k6d7kkkgKmfZz5tqu4bfjQg=","index.mus_frost_10.ogg":"sha256-wmvNVlfDKqGYr4q6hWZK+F5fj1lTa4MQhGb5zJZtYKs=","index.mus_frost_11.ogg":"sha256-5Yw3exC1KtYMlGbZ/y7/t44cEPCzYpCngM/L19LY6DA=","index.mus_frost_12.ogg":"sha256-tYhHHquoM3/LBmhmmCRDauz/Q23vwgb8YF+y0u/mHhQ=","index.mus_frost_13.ogg":"sha256-TiIayjFm2nH0lirwbRfJDIGiavYobdo0rrAYZksa0UY=","index.mus_golden_01.ogg":"sha256-4J7r+Re5jUMx9pIuQcIX/FWKETxdB4gQ+CmN2Yzeb2Q=","index.mus_golden_02.ogg":"sha256-fnOUvnG2bikq1n9DUNMitbrk4akiAh1eoLeV2S/hDdg=","index.mus_golden_03.ogg":"sha256-5G4HFQ+8P52V9WaQeLhK+tSheahNcz07CdYGra37Z1o=","index.mus_golden_04.ogg":"sha256-B/3moJo+tFvvEWEEdNhUrDCnCb8ePK7uu/0aCgb0JSg=","index.mus_golden_05.ogg":"sha256-Wk5eiuBmrWSoQmGclWSaM/hyVg4/x7U3Dk2uJbLUzXQ=","index.mus_golden_06.ogg":"sha256-kuXT7xUauZOtHy8T7BHPqak3bRp1UD/OyeRvU1xul1s=","index.mus_golden_07.ogg":"sha256-LVBs6z2HE4La0UtHwY2tOxw+BLDz2FU0U16h99tigM8=","index.mus_golden_08.ogg":"sha256-puZ+NHCQA51Cg11FvtTNhLy0c05FNYUDopaGj9h/q7c=","index.mus_golden_09.ogg":"sha256-Zm2hfPqZ88nYgO+yyScujAK5VMuf/VXcdNzuoq9hGOQ=","index.mus_golden_10.ogg":"sha256-UEEyUOBRrJKHfGpKBCMPEVus+aWLBdTaTrSyB8DKu/c=","index.mus_golden_11.ogg":"sha256-i/Si2mh9xF5cuIrJo262T1JUAkh6HY0bd/cXqsp/vKo=","index.mus_golden_12.ogg":"sha256-PKWWL8EmzZUq0idpurTFKrRt0QDrjfHr9V6CGCGUTto=","index.mus_golden_13.ogg":"sha256-/vSl+ej2XluuFFuvHHFiO5lqvXDl166FJsEy32uxaF4=","index.mus_golden_14.ogg":"sha256-FcuX3wpdR7jVilbs5T10BGWCWKcxnJXH/iMQ9wrA2y8=","index.mus_golden_15.ogg":"sha256-grwPapo3TTC4ELIpJbpdAgm/PwpndJwtV6noT6EB6gU=","index.mus_golden_16.ogg":"sha256-TCLxehDpumxjZIXsSD8ox+lvcNl/Vg3mZ3pXlhOH+kQ=","index.mus_meadow_01.ogg":"sha256-OwcBwJsfjhlQkUbJH10xtsiXAw8i+U6Uhx5MeORphfY=","index.mus_meadow_02.ogg":"sha256-Br3y53F+kCl/hxBc0e925MPOA2a3dRWLVrCvSbVWd/U=","index.mus_meadow_03.ogg":"sha256-5EXhXVXqgmGstVOFQf9Lb21I8gtn93fc6Olge4rd47E=","index.mus_meadow_04.ogg":"sha256-JrCof3zimLygmWdpGHu0ZML+b2qHcP3bhjnFynedxEA=","index.mus_meadow_05.ogg":"sha256-wtu1TVFC9qb5DiQ9DW6vDJe2e3UuD9JX+h9Qa7nqE5k=","index.mus_meadow_06.ogg":"sha256-sRumS5RGffslEHpmTo7fjt31SmkHY6uog0hvrGxW4PE=","index.mus_meadow_07.ogg":"sha256-QVs71bcFl5E2obutHqDXiDfwwfdwCofjerOrbU4pFjg=","index.mus_meadow_08.ogg":"sha256-06f4l97+ojXX7Exy4H9bRmqwm9yBSJmpa/F3sgcmHoc=","index.mus_meadow_09.ogg":"sha256-yYda1ri5rkOoXE1BvpthRAhJ7i1uMAWMuUQuXMY+DEM=","index.mus_meadow_10.ogg":"sha256-FAg6kXHEtj97UjmoFP/H30qE14iXo1QYmDMItfAZSOg=","index.mus_meadow_11.ogg":"sha256-xJdfYMlR4F0aHqsOXSgI/eCDveoL+9EMrHgOw0T+ePI=","index.mus_meadow_12.ogg":"sha256-LCvi/gvsKsoLss6ud8kitE50uRMX2h/hsBiyKOzovug=","index.mus_meadow_13.ogg":"sha256-lkdYnFSMRb8Mt9jp8G6/EvenMvqLWTs1bPPLEHq4kq4=","index.mus_meadow_14.ogg":"sha256-aHzJ2mOYqTDiWs2brFj0HChw6cQOd08ppBC+ci3ru4s=","index.mus_meadow_15.ogg":"sha256-jStEPdWr6Rs9n3d+w/5i3y39266XPc/fkMnWNE9yADo=","index.mus_meadow_16.ogg":"sha256-hRCtoGNuj9tlCaN8TDXiJn8BoNIXwHgJeniCuwDQnKk=","index.mus_meadow_17.ogg":"sha256-OHvcRlnYdip/jeOhQmPuaQynA7KBR+w4sLtb41rX+YA=","index.mus_meadow_18.ogg":"sha256-pZTudo7bKM7N3Y4HCsXaUPt/e8MLVMfArUyux8NvMVw=","index.mus_meadow_19.ogg":"sha256-2l+zOowK3/3kMoRLmDY/XTSHZabyhhqIZ2iwUarq+IU=","index.mus_oasis_01.ogg":"sha256-yUczDoGWN2d9m8IDE4RdFAjvP5Vq7B1MAJjk/hH1eYM=","index.mus_oasis_02.ogg":"sha256-NcT2AjcqrKzU10zK0O6MGV1/0v2MCvWN0uo2Cfn3GP4=","index.mus_oasis_03.ogg":"sha256-p4eTQTYsPoab/z2JMmNwOByN1ApVA2XnDxCY9PJM/8k=","index.mus_oasis_04.ogg":"sha256-0YSf10yg5nxj+EpQX1Ta6N9jAY5x/80H5/BKfSfupkI=","index.mus_oasis_05.ogg":"sha256-Y3zPjTMoKsoi04Y4Y0lV1vIvDYN8PgP5pa36TiIDtGw=","index.mus_oasis_06.ogg":"sha256-WlW7h5vE++NPOl6saNQt5mMDWzGaADdybs+pkrTiuN8=","index.mus_oasis_07.ogg":"sha256-qnv+bk6aLoIV2w9cUYECLd6fJOQTkAq8EJwF4oOBaK8=","index.mus_oasis_08.ogg":"sha256-D71wYCwSrjpPjudwvHMKZ3G5Xct1flmhzXlpcwFbXQA=","index.mus_oasis_09.ogg":"sha256-/Uq8q0771fVbBLCZx8disD1QWbYqZD2V5Nq2otWWKFU=","index.mus_oasis_10.ogg":"sha256-WCvciKxliX575QVUAIrHy2LnUGXbrWiYBoKnrcopa0c=","index.mus_oasis_11.ogg":"sha256-FG1xUqem39Ou60P/kjmcudgGvoXueJ1q5wQy5LzMWBc=","index.mus_oasis_12.ogg":"sha256-hDr7k6UmWpbwzG4SGTr8Haz1srBcvyiC5vmbCvDSxKU=","index.mus_results_01.ogg":"sha256-JoYU1NxsXyqMTnqF56pCwtaNHgqvP+uzqeQsT7UFjhg=","index.mus_results_02.ogg":"sha256-bH4PKH7VBwfikAS/hkjXrdUKInTqihnsf6YrC1K87Fk=","index.mus_results_03.ogg":"sha256-8kZIyhbtvyLNkQlRADWDjDXXYwEbtfsrgEqd2LA27V8=","index.mus_results_04.ogg":"sha256-llnsufkIAjf40FWrAPSg45OoZ7ZMBfKgaKBQ5Eft8PQ=","index.mus_results_05.ogg":"sha256-YnWdEwhrrBAc7BCHWsL2XButWAPxfVPkgxH2GL2Ln54=","index.mus_results_06.ogg":"sha256-Y313VR3ES297zdHCY0yVE5dpOmsRnR3xuBLmmg987aM=","index.mus_results_07.ogg":"sha256-SOXYI1Efcwrk6Zwu7xOkMR/Xh2CLcCVL0jG4Gj4DavU=","index.mus_results_08.ogg":"sha256-qYW1HJN/x57KI0CIKjii27BKkYzT6Ntf4XBjpm51J44=","index.mus_title_01.ogg":"sha256-aBVQFsQjoRP4Tz85V4Rkdt119HoImT8yeoYFvvNqKWU=","index.mus_title_02.ogg":"sha256-buvFyzD2JqQeKXA/yLoBI4le+nEH7iykhazSamWphYg=","index.mus_title_03.ogg":"sha256-QA+ALZcd4OfKeRyekNGpjRkeyAOasDibtsMV5Iqhjl0=","index.mus_title_04.ogg":"sha256-SzcPzUQlmOWIRu64TpnFeqF2BGdvMc+We8RUk7kb6gg=","index.mus_title_05.ogg":"sha256-rOCaIuripWNyK6ZfTzLiUsdoaBbbLKzgBarxPnkioOA=","index.mus_title_06.ogg":"sha256-h+6mGjGYFm4ig9BPfBP6UvTmuwEy04GUrSd7jJdXrV4=","index.mus_title_07.ogg":"sha256-OffNjsVK/o4xJtOP44YHjktM3g3RoWouwgK7PMy34oA=","index.mus_title_08.ogg":"sha256-/e2J8RvxmoGGW4O2XnrMVY/g65ONlWTTUArBXbBU1uQ=","index.mus_title_09.ogg":"sha256-2cdBZMGAeirZWNbMYxvW/0bc683m6fYZMcj2B9W+faQ=","index.mus_title_10.ogg":"sha256-x5oUi+rwrz0WTzcuhAaIKDBlhP+49OuxLLlMudZDrGc=","index.mus_title_11.ogg":"sha256-XXaNJSTNUwZMrvitvhMs93YwKXp2By7QetmUFmYzAVc=","index.mus_title_12.ogg":"sha256-q0WGHNaxwlQqieYnIkQVYysn+xFteKdapSBTs91Pvtc=","index.mus_zen_01.ogg":"sha256-s9uBzV5vTqyWzMSpxwTifORzkuVwaiwfmyNnHu3vwms=","index.mus_zen_02.ogg":"sha256-AVcaJA/qmd4p0QbpIRcz4fycFsf4ZgJlF0xWsNNjA/I=","index.mus_zen_03.ogg":"sha256-IKpxE6hxyHpxvkxLtFvx5Qessnts8wZDg/AwaNHFvPg=","index.mus_zen_04.ogg":"sha256-IUINTbrcHnJRu/zn9zNdx8tyZAp3yi0AIjFOBuIXiJE=","index.mus_zen_05.ogg":"sha256-yv788ZPV+iO+hNaJcyyya/zF4xTud0DJXQDO3Fo0Wm8=","index.mus_zen_06.ogg":"sha256-eYzzaRV/kSozeD+C5q7BeNv+vHgmxnuHlSjY9sxq538=","index.mus_zen_07.ogg":"sha256-zthZy3z9vv/nNLNomcFFnhxR+YhmbEQz1SiuU7Ckmug=","index.mus_zen_08.ogg":"sha256-6FjRJwL56qa1VIKcPLWVw+GAY+6ZDweylZWUETBp9RE=","index.mus_zen_09.ogg":"sha256-J9yQQfujnN7nnOnyJG/tE8WUVAQcz2rnOaOsYMBYhWw=","index.mus_zen_10.ogg":"sha256-JGySP4noLXFcPFncGPYBKu5bNZEaBtNMKziJUNmrfpo=","index.snd.pck":"sha256-cDV66I5pb+gK/bmZahPRKI3WKOFnDXCVqfq0jqy0AOY=","index.tex_etc2.pck":"sha256-Sl3/ANNbBajr0NtXn54YpKzt9awu4dVW38YlK96kC0c=","index.tex_s3tc.pck":"sha256-YbE7mTZy/zhoR70k65qNjveYWCeivSVBD4kI0cj9XiM="}, dev = BUILD.indexOf('__') === 0;
 	if (dev) { BUILD = ''; SRI = {}; }
 	var api = window.__basinPage = { build: BUILD, game: null, store: {}, update: false, unkept: false, offline: '', error: '' };
 	function quietly(f) { try { return f(); } catch (e) { api.error = String(e); return null; } }
@@ -218,6 +235,20 @@ body {
 		if (quietly(function () { sessionStorage.setItem('basin.mixed', BUILD); return true; })) { location.reload(); }
 	};
 
+	/* --- can it draw here --------------------------------------------------------------- */
+	/* (round 36, ST-03) WebGL 2, asked once before anything heavy is fetched: the head's own
+	   scripts below (the shader manifest, tools/web/link_ahead.js; the texture pack,
+	   tools/web/pick_textures.js) fetch nothing without it, and the engine's own check then
+	   says why the game cannot start. s3tc: the texture family the GPU reads. */
+	window.__basinGL2 = api.gl2 = quietly(function () {
+		var gl = document.createElement('canvas').getContext('webgl2');
+		if (!gl) { return { ok: false, s3tc: false }; }
+		var r = { ok: true, s3tc: (gl.getSupportedExtensions() || []).indexOf('WEBGL_compressed_texture_s3tc') >= 0 };
+		var lose = gl.getExtension('WEBGL_lose_context');
+		if (lose) { lose.loseContext(); }
+		return r;
+	}) || { ok: false, s3tc: false };
+
 	/* --- what is kept ---------------------------------------------------------------- */
 	/* Small texts every tab of this site shares at once. */
 	api.store.read = function (k) { var v = quietly(function () { return localStorage.getItem(k); }); return typeof v === 'string' ? v : ''; };
@@ -229,7 +260,7 @@ body {
 	api.store.drop = function (k) { quietly(function () { localStorage.removeItem(k); }); quietly(function () { sessionStorage.removeItem(k); }); };
 	/* This tab's own, which a reload keeps. */
 	api.store.own = function (k) { var v = quietly(function () { return sessionStorage.getItem(k); }); return typeof v === 'string' ? v : ''; };
-	api.store.setOwn = function (k, v) { quietly(function () { sessionStorage.setItem(k, v); }); };
+	api.store.setOwn = function (k, v) { return !!quietly(function () { sessionStorage.setItem(k, v); return true; }); };
 	window.addEventListener('storage', function (e) { if (e.key) { tell('other', e.key); } });
 	/* Neither store takes anything: the game says so, once. */
 	var probed = false;
@@ -342,14 +373,18 @@ body {
 		if (parent) { parent.appendChild(e); }
 		return e;
 	}
-	var shown = null, cancel = null, padWas = null;
+	var shown = null, cancel = null, padWas = null, before = null;
 	/* buttons: [[label, action, main]]. how: 'aside', a line that stops nothing; 'alone', for a
-	   page with nothing else to see. */
+	   page with nothing else to see. Any other message is modal: Tab and Shift+Tab go round its
+	   own buttons and boxes, never out to the page or the frame around (round 36, ST-04), and
+	   what had the keyboard has it back when it goes. */
 	function say(title, body, buttons, how) {
+		var was = before || (shown && shown.contains(document.activeElement) ? null : document.activeElement);
 		unsay();
 		var over = shown = el('div');
 		over.className = 'basin-over ' + (how || '');
-		over.setAttribute('role', how === 'aside' ? 'status' : 'alertdialog');
+		var modal = how !== 'aside';
+		over.setAttribute('role', modal ? 'alertdialog' : 'status');
 		over.setAttribute('aria-label', title);
 		var box = el('div', '', over);
 		el('h2', title, box);
@@ -357,20 +392,54 @@ body {
 		var row = el('div', '', box);
 		row.className = 'row';
 		buttons.forEach(function (b) { key(row, b); });
+		if (modal) {
+			over.setAttribute('aria-modal', 'true');
+			before = was;
+			/* Capturing, ahead of a box's own keys (the save box keeps its typing from the game). */
+			over.addEventListener('keydown', function (e) { if (e.key === 'Tab') { round(over, e); } }, true);
+		}
 		(document.body || document.documentElement).appendChild(over);
 		var first = over.querySelector('button.main');
-		if (first) { first.focus(); }
+		if (first) { first.focus(); } else if (modal) { (stops(over)[0] || box).focus(); }
 		padWas = null;
 		walk(over);
 		return box;
 	}
+	/* What Tab may stop on in a message. */
+	function stops(over) {
+		return Array.prototype.filter.call(over.querySelectorAll('button, textarea, input, [tabindex]'), function (e) {
+			return !e.disabled && e.tabIndex >= 0 && e.offsetParent !== null;
+		});
+	}
+	function round(over, e) {
+		var all = stops(over);
+		if (!all.length) { e.preventDefault(); return; }
+		var at = all.indexOf(document.activeElement);
+		if (e.shiftKey && at <= 0) { e.preventDefault(); all[all.length - 1].focus(); }
+		else if (!e.shiftKey && (at < 0 || at === all.length - 1)) { e.preventDefault(); all[0].focus(); }
+	}
+	/* Focus that leaves a modal message some other way (a click beside it, the page's own Tab
+	   order from the body) is brought back into it. */
+	document.addEventListener('focusin', function (e) {
+		if (shown && shown.getAttribute('aria-modal') === 'true' && !shown.contains(e.target)) {
+			var all = stops(shown);
+			if (all.length) { all[0].focus(); }
+		}
+	});
 	function key(row, b) {
 		var k = el('button', b[0], row);
 		k.type = 'button';
 		if (b[2]) { k.className = 'main'; }
 		k.addEventListener('click', b[1]);
 	}
-	function unsay() { if (shown) { shown.remove(); shown = null; } }
+	function unsay() {
+		if (!shown) { return; }
+		var had = shown.contains(document.activeElement), back = before;
+		shown.remove();
+		shown = null;
+		before = null;
+		if (had && back && back !== document.body && document.contains(back)) { quietly(function () { back.focus({ preventScroll: true }); }); }
+	}
 	/* A controller walks a message too: the game's own walk ends at the canvas. */
 	function walk(over) {
 		if (shown !== over) { return; }
@@ -416,8 +485,12 @@ body {
 			}
 		}, 1000);
 	};
-	/* It will not start. `missing`: what Godot finds the browser lacks. */
-	api.failed = function (missing) {
+	/* It will not start. `missing`: what Godot finds the browser lacks. `why`: the engine's own
+	   error as it started, if it gave one: a fetch that failed is the connection's; anything
+	   else is not, and retrying the connection would not help (round 36, ST-03). */
+	var NET = /Failed loading|Failed to fetch|NetworkError|Load failed|network|integrity/i;
+	var DRAW = /WebGL|GL context|context|renderer|rendering|graphics|GLES|OpenGL|GPU|video|DisplayServer|display driver/i;
+	api.failed = function (missing, why) {
 		if (started) { return; }
 		started = true;
 		slow = false;
@@ -428,8 +501,31 @@ body {
 					: 'This browser lacks something the game needs. A newer browser should put it right.', [['Try again', again, true]], 'alone');
 			return;
 		}
+		var text = why === undefined ? '' : String(why && why.message !== undefined ? why.message : why);
+		if (why !== undefined && !NET.test(text) && navigator.onLine !== false) {
+			api.error = text.slice(0, 300);
+			if (DRAW.test(text)) {
+				say('The graphics would not start', 'The browser could not start the game\'s graphics. Restarting it, or graphics acceleration in its settings, should put it right.', [['Try again', again, true]], 'alone');
+			} else {
+				say('Basin could not start', 'Something in this browser stopped the game as it started. Nothing you have played is lost.', [['Try again', again, true]], 'alone');
+			}
+			return;
+		}
 		say('The game could not be fetched', navigator.onLine === false ? 'There is no connection. Nothing you have played is lost.' : 'The connection failed. Nothing you have played is lost.', [['Try again', again, true]], 'alone');
 		window.addEventListener('online', again);
+	};
+	/* The engine's own error lines while it starts (onPrintError): an engine that quits as it
+	   starts says why there (its display server, its renderer), and nowhere else. */
+	var told = [];
+	api.printError = function () {
+		var line = Array.prototype.join.call(arguments, ' ');
+		console.error.apply(console, arguments);
+		if (!up && told.length < 40) { told.push(line); }
+	};
+	api.exited = function (code) {
+		if (up || started || !code) { return; }
+		var said = told.join('\n');
+		api.failed([], new Error(DRAW.test(said) ? 'renderer: ' + said.slice(-300) : 'exit ' + code + ': ' + said.slice(-300)));
 	};
 
 	/* Godot drops a failed engine file on the floor: the bar would stand for good. */
@@ -547,7 +643,9 @@ body {
 		setTimeout(function () { quietly(function () { if ('serviceWorker' in navigator) { enlist(tier); } }); }, 3000);
 	};
 	function enlist(tier) {
-		navigator.serviceWorker.register('sw.js?f=' + (window.__basinTextureFamily || 'etc2') + '&t=' + tier).then(function (reg) {
+		/* (round 36, E09) &v=1: villagers asked for (?villagers=1 or quick): their pack is kept for offline too. */
+		var folk = /[?&]villagers=(1|true|on|quick)(&|$)/.test(location.search) ? '&v=1' : '';
+		navigator.serviceWorker.register('sw.js?f=' + (window.__basinTextureFamily || 'etc2') + '&t=' + tier + folk).then(function (reg) {
 			api.offline = 'waiting';
 			function watch(w) {
 				if (!w) { return; }
@@ -577,6 +675,170 @@ body {
 		waiting.addEventListener('statechange', function () { if (waiting.state === 'activated') { again(); } });
 		waiting.postMessage('now');
 		setTimeout(again, 4000);
+	};
+
+	/* --- the graphics ----------------------------------------------------------------------------- */
+	/* What draws the game, asked once on a canvas of its own (the game's must be the engine's
+	   first). software: no graphics acceleration (Chrome's SwiftShader, Windows' WARP "Microsoft
+	   Basic Render Driver", Mesa's llvmpipe): the game then starts on its lightest settings
+	   (GfxTier.software). */
+	var gpuSeen = null, SOFT = /SwiftShader|Basic Render Driver|\bWARP\b|llvmpipe|softpipe|SwANGLE|Subzero|Software/i;
+	api.gpu = function () {
+		if (gpuSeen) { return gpuSeen; }
+		var g = gpuSeen = { renderer: '', vendor: '', maxTexture: 0, webgl: 0, software: false };
+		quietly(function () {
+			var c = document.createElement('canvas'), gl = c.getContext('webgl2'), v = 2;
+			if (!gl) { gl = c.getContext('webgl'); v = 1; }
+			if (!gl) { g.renderer = 'no WebGL'; return; }
+			var e = gl.getExtension('WEBGL_debug_renderer_info');
+			g.webgl = v;
+			g.renderer = String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+			g.vendor = String(gl.getParameter(e ? e.UNMASKED_VENDOR_WEBGL : gl.VENDOR));
+			g.maxTexture = gl.getParameter(gl.MAX_TEXTURE_SIZE);
+			var lose = gl.getExtension('WEBGL_lose_context');
+			if (lose) { lose.loseContext(); }
+		});
+		g.software = SOFT.test(g.renderer + ' ' + g.vendor);
+		return g;
+	};
+
+	/* --- ?stats=1: what this machine is, and how the frames land (a developer's corner) ------- */
+	/* Frame times from the page's own requestAnimationFrame (they keep coming while the engine
+	   crawls) and the engine's frame count, over the last 20 s. One block of text to copy. */
+	if (/[?&]stats=1(&|$)/.test(location.search)) {
+		quietly(function () {
+			var WIN = 20000, N = 8192, at = new Float64Array(N), n = 0, eng = [], caveat = null, box = null, text = null;
+			function tick(t) { at[n++ % N] = t; requestAnimationFrame(tick); }
+			requestAnimationFrame(tick);
+			document.addEventListener('visibilitychange', function () { n = 0; eng = []; });
+			function fixed(x, d) { return isFinite(x) ? x.toFixed(d) : '-'; }
+			function report() {
+				var now = performance.now(), g = api.gpu(), b = window.__basin || {}, x = window.__basinGfx || {};
+				if (caveat === null) {
+					caveat = quietly(function () { return !document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); });
+				}
+				var ms = [], last = -1, k, first = Math.max(0, n - N);
+				for (k = first; k < n; k++) {
+					var t = at[k % N];
+					if (now - t > WIN) { continue; }
+					if (last >= 0) { ms.push(t - last); }
+					last = t;
+				}
+				var span = 0, i;
+				for (i = 0; i < ms.length; i++) { span += ms[i]; }
+				var sorted = ms.slice().sort(function (p, q) { return p - q; });
+				function pct(f) { return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * f))] : NaN; }
+				var over = 0;
+				for (i = 0; i < ms.length; i++) { if (ms[i] > 50) { over++; } }
+				var ef = NaN;
+				if (typeof b.frames === 'number') {
+					eng.push([now, b.frames]);
+					while (eng.length > 2 && now - eng[1][0] >= WIN) { eng.shift(); }
+					if (eng.length > 1 && now > eng[0][0]) { ef = (b.frames - eng[0][1]) * 1000 / (now - eng[0][0]); }
+				}
+				var c = document.getElementById('canvas') || {}, nav = navigator;
+				return [
+					'Basin stats ' + (BUILD || 'dev') + ' ' + new Date().toISOString().slice(0, 19) + 'Z',
+					'gpu: ' + g.renderer + ' | ' + g.vendor,
+					'software: ' + (g.software ? 'YES' : 'no') + ' | perf caveat: ' + (caveat ? 'YES' : 'no') + ' | webgl' + g.webgl + ' | max texture ' + g.maxTexture,
+					'ua: ' + nav.userAgent,
+					'cpu threads: ' + (nav.hardwareConcurrency || '?') + ' | memory: ' + (nav.deviceMemory ? nav.deviceMemory + ' GB' : '?')
+						+ ' | screen ' + screen.width + 'x' + screen.height + ' @' + window.devicePixelRatio
+						+ ' | window ' + innerWidth + 'x' + innerHeight + ' | canvas ' + c.width + 'x' + c.height,
+					'game: tier ' + (x.tier || b.tier || '?') + ' | aa ' + (x.aa || '?') + ' | 3d scale ' + (x.scale3d !== undefined ? x.scale3d : '?')
+						+ ' | glow ' + (x.glow ? 'on' : 'off') + ' | shadow ' + (x.shadow === false ? 'off' : 'on') + ' | cap ' + (x.cap ? x.cap : 'none')
+						+ ' | engine sw ' + (x.software ? 'yes' : 'no'),
+					'frames ' + fixed(span / 1000, 1) + ' s: raf ' + fixed(ms.length * 1000 / span, 1) + ' fps | engine ' + fixed(ef, 1) + ' fps'
+						+ ' | p50 ' + fixed(pct(0.5), 1) + ' p95 ' + fixed(pct(0.95), 1) + ' p99 ' + fixed(pct(0.99), 1)
+						+ ' max ' + fixed(sorted[sorted.length - 1], 1) + ' ms | over 50 ms: ' + over + ' of ' + ms.length,
+					/* (round 36, E09) The packs that come after the start: a villagers pack that never came shows here. */
+					'packs: sound ' + ((window.__basinSound || {}).state || '-') + ' | villagers '
+						+ (window.__basinFolk ? window.__basinFolk.state + (window.__basinFolk.why ? ' (' + window.__basinFolk.why + ', ' + window.__basinFolk.tries + ' tries)' : '') : 'not asked')
+						+ ' | offline ' + (api.offline || '-')
+				].join('\n');
+			}
+			window.__basinStats = report;
+			function show() {
+				if (!box) {
+					if (!document.body) { return; }
+					box = el('div', '', document.body);
+					box.style.cssText = 'position:fixed;left:6px;bottom:6px;z-index:4;max-width:min(560px,calc(100vw - 12px));'
+						+ 'padding:6px 8px;border-radius:6px;background:rgba(0,0,0,0.72);color:#e8f0e0;pointer-events:none;'
+						+ 'font:11px/1.3 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all';
+					text = el('div', '', box);
+					var copy = el('button', 'Copy', box);
+					copy.type = 'button';
+					copy.style.cssText = 'pointer-events:auto;margin-top:4px;font:inherit;padding:2px 10px';
+					copy.addEventListener('click', function () {
+						var r = report();
+						console.log(r);
+						function old() {
+							var a = el('textarea', '', document.body);
+							a.value = r;
+							a.select();
+							quietly(function () { document.execCommand('copy'); });
+							a.remove();
+						}
+						quietly(function () { navigator.clipboard.writeText(r).then(null, old); }) === null && old();
+						copy.textContent = 'Copied';
+						setTimeout(function () { copy.textContent = 'Copy'; }, 1500);
+						var cv = document.getElementById('canvas');
+						if (cv) { cv.focus({ preventScroll: true }); }
+					});
+				}
+				text.textContent = report();
+			}
+			setInterval(function () { quietly(show); }, 1000);
+			/* The same block in the console once the window is full. */
+			setTimeout(function () { console.log(report()); }, WIN + 1000);
+		});
+	}
+
+	/* --- the screen in words ---------------------------------------------------------------------- */
+	/* (round 36, ST-01) Godot draws its menus into the canvas, and on the web it tells a screen
+	   reader nothing (no AccessKit there). The game sends what is on screen when it changes
+	   (scripts/web/a11y_mirror.gd): a heading, its main buttons, and what to say once (a new
+	   screen, a result). A button here presses the game's own; the keyboard goes back to the game. */
+	var words = null, lastSaid = '';
+	api.mirror = function (json) {
+		quietly(function () {
+			var m = JSON.parse(json);
+			if (!words) {
+				if (!document.body) { return; }
+				words = el('section', '', document.body);
+				words.className = 'basin-sr';
+				words.setAttribute('aria-label', 'Basin');
+				words.heading = el('h1', '', words);
+				words.list = el('div', '', words);
+				words.list.setAttribute('role', 'group');
+				words.live = el('p', '', words);
+				words.live.setAttribute('aria-live', 'polite');
+				var c = document.getElementById('canvas');
+				if (c) {
+					/* The fallback words were for a browser with no canvas: this one has the game. */
+					c.textContent = '';
+					c.setAttribute('aria-label', 'Basin');
+				}
+			}
+			words.heading.textContent = m.title || 'Basin';
+			words.list.textContent = '';
+			words.list.setAttribute('aria-label', m.title || 'Basin');
+			(m.items || []).forEach(function (name, i) {
+				var b = el('button', name, words.list);
+				b.type = 'button';
+				b.tabIndex = -1;
+				b.addEventListener('click', function () {
+					quietly(function () { if (api.a11yPress) { api.a11yPress(i, m.n); } });
+					var c = document.getElementById('canvas');
+					if (c) { c.focus({ preventScroll: true }); }
+				});
+			});
+			var say = m.say || '';
+			if (say !== lastSaid) {
+				lastSaid = say;
+				words.live.textContent = say;
+			}
+		});
 	};
 
 	/* --- a save brought in ---------------------------------------------------------------------- */
@@ -615,7 +877,7 @@ body {
 		</script>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name='viewport' content='width=device-width, user-scalable=no, initial-scale=1.0, viewport-fit=cover'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0, viewport-fit=cover'>
 <meta name='theme-color' content='#1f2847'><style>body,#status{background:#1f2847 !important}</style>
 <link rel='icon' type='image/png' sizes='16x16' href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAC10lEQVR42mWTTWhdVRSFv33ufe/l1SQlaUiQmkqqkKSFCIqlDh0EBGdCcCbOBCUDB0JBRUcOdOKkWOhIHTsVFKwoilQU/6IpFltCEkyb95/37jnn3nPOdvBSf3DDgjXZ32DtteVj/b2x26q9Xa83no9lOYUqRkT41yTVYyeKQN6oD7zzHyz2qlfyn/d4Z/rU5Ga710dV0TzDlxWgoCAi1BsNshiJoRIRgbI6OXlqdvPXqu3l0u0thzE1QhTNa8L2Dea6fciyMVDhkEi5usLk7AypqlBQyTIlJp93ytBAldxk9IY9LrY7bD67AX4ENQEzQXd/n8uffsLNC09wotkkpSRQiYg0Tcd5umVFx5d0nCcaQTPD3Tu3eP+tS2x/+zkzZ1Z4ZvlB2ts36CJ0j3fazms+8hGAzBiOXKQKASHQ73R588NrvBBmWLm4Tm4SaThi4AL4AGIAJHf2HkBxNqJRIQxZeGCRq1fe5dzDS4gMOdjbpXUE015JRQQzvsz/ASlB9GTJ8uh8ZCLrg59m+dwKp3d+YK/vqFcJlTHAOBu5J2sToQpgIge7t3nxpTd47eXXObj1BwvLS6xPK939FmUlOBtwNpJbG/7OwNpICAGCp+h0+frxDapWi42bOywsLXAiU8pBQdGcIoUACLmz6RgArogkTag9Ymp2hqdn73J27RFWzp9F+m0O/zzA3fcQdRuIIY0BvijHxgi+qJCJhFQj5uZPcuW5C2CEIhT88sV1rv24gz75FG5gSQioah6HbtxagSwZtr//jo9a1xmmDBGIMdHv9Pnqtzv8tLaBKQOhdCiCiEgej5xDTD2lILVaQ75Ji2x9uYXmNURBxeAa8wzX1klzp6HTAySJGFSjy9PIXaU5uamugpFnsLBK//7zoP98oxiDxArp9lAREDGmOUUqhu9l7sxjn+WJpgZW1VcNrBWs4z8qCpIrSVVEy5g0ai/a0eXB4eGrfwEHYLa7dMZ0owAAAABJRU5ErkJggg=='>
 <link rel='icon' type='image/png' sizes='32x32' href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAG4UlEQVR42q2XXYxdVRmGn2/tfX5mWqY/VIahQixTpmih+NNWKNZSEhKgIgL2wihYDfgTbkgkRmJiY6IXJVEJCQlGY0W0MTHBGxPiDSZQi1CbAi2lP7S0QDttpx1m5szZZ++91vo+L85U6DB7ErQ7OTdn7Xz7Xe/7ft96l5iZiIgBbD1z9J60Vv+exbjSzOYZiPD/PQYIGCLjLk12+rJ48tuLljzTXTSRzWZuOaTvjb79ZL3R+JYZ+CLH1LiQjzih1mwiBkVe/G7hoiu+/zoEAfjF8YO/XzAw8M2x4ZMREETcB3duZmCzABJABEFmZQIzRbB5/f3J2MmTT/9g8dB98vPjh77SaDb/WmadYFh6XgkRTJVaT5Ok3nif0GmlTQ31npDn3TfEnfvkzJKI+J6+vlp7fOz2tFOWD4U0sRDDh+CbGUmjwYm9+xh/660pNacVThLSnia9lw2waOlSEhF8liHOzcaGWPCWx/iAPHx4zzji+rqiv+85U6XW28upnTtZvP1lli+7mhhL3DRbqhmTWYejJ05woN1iwd130n/NcsrJdjUIM3O1mkQfTqWdqH2gTOfWohISx+mXdvGjjXcztPoL0ySwDxgAwPPm7pfZ8svHOHLXXVy6ehW+XQlCyHNwrj/thNitMV0yU7wPqBl50SHGjFhMIhgacpxFJE3BNbognGPpZ1bz6E9/yAM//hlnrxyk2dtEQ5jBN1N/xUjaiXFmmlRJQsSr4oAkMRAQItmZYxzZ8xK4Gkuu/TzzF1+FqeHbZ1hw5VVsuHaQp1/4J5d/+Xb8+ATM4odZAbgYCWZ0JYqoemqpMHzsMH/8wzMojsErX2TTwz9hzsJLEDFMPUODlxN2HaWtRgwRkuoWTn2oWFTDBSWqTekTMY0gCRPtkn+/MUKtVmf/kRGuv20/K29ejOYZqUJPPUWznLKMaJx9hqTBayUD4hVTEOsygEZI6xTtnJMLP8bcG28k37aNZt8loGV3PRpFp00MkeAV9QrVCpCGWRgQb6gahoEFhIiWJUOfXcmdK/dThMCtj/+Ka1YMEdqtrtV8h+F33iZEIwYjhnMA5H9jQNUQs+7uUKws6L9sgEe3PAImUEuI7XFEXBcoxquvHaSc/0lihOAVnFROxjSEagB4JSpdE2oEVUyMIp8EAoIgSR1JaiAKCtbs4eY77uDZvzxPPtmBKN1a1R6olsC8YecAWMQsgCrts8c58vpu1KBvwcVccfUKGnMXAoZvt1n31Q18/ZXX+PXzzzN/7U3E9uTU+fBRGQiKnXOxejQG6qkw/O4x/rTtWUxSmnXhuute5c57N1HvnYtpRDslt99yA3/e+g/y1WtxQassQOpnYYBScWZgEWJAo8elCROTBTv3HidJa9RMOXhomMFrV7F63RpCkRNQLrl0Ef2xw4GxFs1agla0ogtBmekXg+KDoto9xgkejR5Q/OQko4MrOHv/I5y57WscyBx79h4F54jRE4MnSYReZ5TtnBCh6juVXSDa7eEkAmaYBiwG1FIkeFiyjHjdDdjn1jL67glqaQPEsOgxlOhLgvfEYISgaNSPNgdEDfVGzayra/RYDKCRpKeX7JXthL5+5O03WV+PbLj7VvLR092AEgraE2O0Wlm3mbxVRrzKLhAzojcaU12g6sEiedZh2adXsOUbkSxrM7B8BWvWraKRdijzghgjtdQ4eugQZ1sl5mr4MlaNgVkkMCWmEVVDNaK+RENJUKFec2y854s4lxBNyVojdPLuEBKLjJ86xXPP7aTVmIcmdTTvQFUbqveVADTxEA2HIbFAtEQQzGBiNOueMQJOBNGILzqcGT7O9h2v8a/dx8iv30j0ipRhahrOAMCKUBGbFHORWBTs27UD5z9Bp1N8KJLZVHDJ2hmnT7/HoWNn2PvqYd6ZM0Bn6UpotbqpumoSmg+Vg8iSiJnx92dfYPcbbxFLj0wHAMSoFIVnotXh7MgYw81FjNxyL2oOKcpZrjdCqoWfwLk+1M6fVmaYZeQDQ+w/9CLHRo9gzHyoqIF3NbLmRUwMrqN1zTq00YNkGTbTxw2TJBGN4WSqPuySWuMm86WCJOe96DPyhR/n8Prvkk6MVF15sLRGbM4lzl2ANucgZY5kGSpVqVjV9cx1WnZ2pLH0jyeWrLdyauiLyHmJ1wK+OZ9yzqJZLoAGpogPSDGOiUztPH44iZoZIqrOJ+ThtwIw/8Entsqc+ZssGz8XYd15wplVnufnFZfq4DFVRAGT3nmptseeHn/iwfuEzZsd+5anfRef/o2kjfvAIPhu/rugl9ME0noXii+emhgd+Q6f6l5O/+usi+5/7EuYbDLVNWI2cCEBGHJCnOzAeKq19aG/ncP1H0Aka5I9orOqAAAAAElFTkSuQmCC'>
@@ -893,7 +1155,8 @@ body {
 			adopt(getContext.call(canvas, 'webgl2'));
 		}
 		document.addEventListener('DOMContentLoaded', function () { canvas = document.getElementById('canvas'); go(); });
-		if (location.protocol === 'file:') { return; }
+		/* (round 36, ST-03) No WebGL 2 (tools/web/shell.html asked first): nothing to link. */
+		if (location.protocol === 'file:' || (window.__basinGL2 && !window.__basinGL2.ok)) { return; }
 		get(name).then(function (m) { man = m; go(); });
 	})();
 
@@ -1059,13 +1322,20 @@ body {
    This file is tools/web/pick_textures.js, embedded by tools/web/embed_head.py. */
 (function () {
 	if (location.protocol === 'file:') { return; }
-	var family = 'etc2';
-	try {
-		var probe = document.createElement('canvas').getContext('webgl2');
-		if ((probe.getSupportedExtensions() || []).indexOf('WEBGL_compressed_texture_s3tc') >= 0) { family = 's3tc'; }
-		var lose = probe.getExtension('WEBGL_lose_context');
-		if (lose) { lose.loseContext(); }
-	} catch (e) { /* the page itself says when WebGL is missing */ }
+	var family = 'etc2', gl2 = window.__basinGL2;
+	/* (round 36, ST-03) No WebGL 2 (tools/web/shell.html asked): the game cannot start, so
+	   nothing is fetched; the page says why. */
+	if (gl2 && !gl2.ok) { return; }
+	if (gl2) {
+		family = gl2.s3tc ? 's3tc' : 'etc2';
+	} else {
+		try {
+			var probe = document.createElement('canvas').getContext('webgl2');
+			if ((probe.getSupportedExtensions() || []).indexOf('WEBGL_compressed_texture_s3tc') >= 0) { family = 's3tc'; }
+			var lose = probe.getExtension('WEBGL_lose_context');
+			if (lose) { lose.loseContext(); }
+		} catch (e) { /* the page itself says when WebGL is missing */ }
+	}
 	/* tools/web/climate_pack.js fetches the same family later. */
 	window.__basinTextureFamily = family;
 	function load(tries) {
@@ -1339,7 +1609,7 @@ body {
 
 		
 		<script>window.__basinPage.guard(document.getElementById('canvas'));</script>
-		<script src="index.js?b=6b12e45d93ee" onerror="window.__basinPage.failed([])"></script>
+		<script src="index.js?b=6b186c032c97" onerror="window.__basinPage.failed([])"></script>
 		<script>
 (function () {
 	if (typeof Engine === 'undefined') { return; }
@@ -1355,7 +1625,10 @@ body {
 	bar.style.display = 'block';
 	let shown = 0;
 	page.starting();
-	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3831532,"index.wasm":18211672},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+	new Engine({"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":3935104,"index.wasm":18211672},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4}).startGame({
+		/* (round 36, ST-03) An engine that quits as it starts (no renderer): the right card. */
+		onPrintError: page.printError,
+		onExit: page.exited,
 		onProgress: function (now, of) {
 			page.progress(now, of);
 			/* (round 10) The total grows as files are found: the bar only ever moves forward. */
@@ -1374,7 +1647,7 @@ body {
 	}, function (err) {
 		console.error(err);
 		bar.style.display = 'none';
-		page.failed([]);
+		page.failed([], err);
 	});
 }());
 		</script>

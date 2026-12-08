@@ -10,7 +10,7 @@
    (index.mus_*.ogg, 38 MB in all) are not fetched ahead either: each is kept once it has
    been played, so what was heard is there offline. */
 'use strict';
-const BUILD = '6b12e45d93ee';
+const BUILD = '6b186c032c97';
 const FILES = {
 	"index.apple-touch-icon.png": [
 		"a187d78ec1f1791b246a3af6ecb6e5d46c6606d3b4e42382c95c566cffc963a6",
@@ -32,9 +32,13 @@ const FILES = {
 		"03015b184cf067552268602ec12d22940cdb91d99c8252cecd605342290d5886",
 		1029544
 	],
+	"index.folk.pck": [
+		"e5943cc9f44cbfdf78e77fe51dc9b0958a312239f83fbdbb45b1fd4192946b42",
+		115140
+	],
 	"index.html": [
-		"1f53eca2da218196c5a232bc5f42d41252b214bffc99751d4176af2b6873b6ce",
-		74287
+		"e8c75dae8155ba5900a03920d99b6531f161de0e841b38563601e9765e4bd4f9",
+		88450
 	],
 	"index.icon.png": [
 		"4e41f4ed0c43431b419978274885448dba882cbd2b9ed0a0dcaa2648200d4f2d",
@@ -53,28 +57,28 @@ const FILES = {
 		244672
 	],
 	"index.links_high_blob.json": [
-		"de95fb15beb2ad248cc1ef068bf28f95a4d0316009f8a1248732b0fb6070899c",
-		389432
+		"dd5fcad65cc35b388c54103fd52cfc22c8cb82c8eb74fbe224c943a7596d066f",
+		411456
 	],
 	"index.links_high_goo.json": [
-		"099b0f4fff806f40558a46ce43bb0f7597817946c95f20520914874eed5aa85c",
-		404471
+		"3d15edac634a59c4218775d096826b441ce416fd07041bb6afbcd7b39cb1266c",
+		427508
 	],
 	"index.links_high_off.json": [
-		"bd8093e63acf370638aea7f255641438138db2e2fbf5e070db14ea0eb0542ddf",
-		367669
+		"c3889327a0ffde82e0c5667a04e05ef2fa028a6aa55d7d03c87dd9736203e1a5",
+		389684
 	],
 	"index.links_low_blob.json": [
-		"0487562b169df3280d0976d7eb9e58e685b7fe52740d0e64517458ca7bc22a1b",
-		386363
+		"ba3ec801599df27194b0c76e2228f77065bf81d069560c9376634eeeae3aa3b4",
+		408162
 	],
 	"index.links_low_goo.json": [
-		"eec5d6cf3e3def33fc7125e39ebb0ea446982827019f2d6e437f1f303b3d1ddb",
-		401503
+		"43f63f7d1712d610a58423c057d7856ad3164f56e9f9c57aa7d68013c87eee1c",
+		424318
 	],
 	"index.links_low_off.json": [
-		"9739faed3b9a14735d504fe6e4855874f5fcffd9fd9321fb8d7392c0a0aa92fd",
-		364565
+		"3a1c2457c30945047fd546ec2d109117b57f53f7abad5542b13c9dd76687ed94",
+		386351
 	],
 	"index.maskable512.png": [
 		"ea0c00e54a683bae9a234f79b11c62b88f5a55f581c65e587ce71f5caec8793e",
@@ -549,8 +553,8 @@ const FILES = {
 		54147
 	],
 	"index.pck": [
-		"9cbbc07d4c5df600a494cae945e79c080a48bcf58e8774db6b535d0d9f5f97c7",
-		3831532
+		"823fafb1a9b5119417b5588d56310e27fde8f1f7a571c51cc024dd35a87ffb84",
+		3935104
 	],
 	"index.png": [
 		"5547f5179fe5817e7f1235cf62d53658b7f0855bb75ac65df6399fb9c28117c8",
@@ -582,12 +586,17 @@ const OURS = 'basin:' + HOME + ':';
 const NAME = OURS + BUILD;
 const ASKED = new URL(self.location.href).searchParams;
 const FAMILY = ASKED.get('f'), TIER = ASKED.get('t');
+/* (round 36, E09) ?v=1: the page asked for villagers: their pack is fetched ahead with the rest. */
+const FOLK = ASKED.get('v') === '1';
+const FOLK_PACK = /\.folk\.pck$/;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', wasm: 'application/wasm', json: 'application/json',
 	webmanifest: 'application/manifest+json', png: 'image/png', pck: 'application/octet-stream', ogg: 'audio/ogg' };
 const MUSIC = /\.mus_[\w]+\.ogg$/;
 
 function wanted(name) {
 	if (MUSIC.test(name)) { return false; }
+	/* (round 34) The villagers' pack: only for a page that asks for them (?villagers=1: ?v=1 here). */
+	if (FOLK_PACK.test(name)) { return FOLK; }
 	const fam = /\.(?:tex|clim)_(\w+)\.pck$/.exec(name), link = /\.links_([a-z]+)_/.exec(name);
 	return (!fam || fam[1] === FAMILY) && (!link || link[1] === TIER);
 }
@@ -701,8 +710,9 @@ self.addEventListener('fetch', function (e) {
 	if (!Object.prototype.hasOwnProperty.call(FILES, name) || (build && build !== BUILD)) { return; }
 	e.respondWith(caches.open(NAME).then(function (c) { return c.match(HOME + name); }).catch(function () { return undefined; })
 		.then(function (hit) {
-			/* Music is kept as it is played (the browser's own cache gives the bytes back). */
-			if (!hit && MUSIC.test(name)) { e.waitUntil(caches.open(NAME).then(function (c) { return keep(c, name, 'default'); }).catch(function () {})); }
+			/* Music is kept as it is played (the browser's own cache gives the bytes back); and the
+			   villagers' pack once a page has fetched it (round 36: offline villagers after one visit). */
+			if (!hit && (MUSIC.test(name) || FOLK_PACK.test(name))) { e.waitUntil(caches.open(NAME).then(function (c) { return keep(c, name, 'default'); }).catch(function () {})); }
 			return hit || fetch(e.request);
 		}));
 });
